@@ -1,0 +1,16 @@
+# Dependencias de Conversor de Audio a Texto (Desktop 100% Offline)
+# Grupo 7A-TIID - Equipo 2
+# Instalación: pip install -r requirements.txt
+# Nota: Tkinter viene integrado de fábrica con Python en Windows.
+
+# Motor de Reconocimiento Automático del Habla (STT) Open Source
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+onnxruntime==1.31.1
+av==13.1.0
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+numpy==2.5.3
+
+# Grabación de audio desde micrófono en escritorio
+sounddevice==0.5.6

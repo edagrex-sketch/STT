@@ -1,26 +1,52 @@
-from faster_whisper import WhisperModel
+"""Script CLI de prueba para transcripción 100% offline con faster-whisper.
 
-model_size = "large-v3-turbo"
-model = WhisperModel(model_size, device="cpu", compute_type="float32")
+Versión actualizada del script original `test.py` que utiliza el modelo
+empaquetado localmente en `models/faster-whisper-large-v3-turbo` sin internet.
+"""
 
-audio_path = "Audio3.mp3"  # Cambia por tu archivo real
+from pathlib import Path
 
-print(f"Transcribiendo {audio_path}...")
-segments, info = model.transcribe(
-    audio_path,
-    language="es",
-    beam_size=5,
-    vad_filter=True,
-    condition_on_previous_text=False,
+from stt_engine import (
+    BASE_DIR,
+    DEFAULT_MODEL_DIR,
+    export_transcription,
+    load_whisper_model,
+    transcribe_audio,
 )
 
-print(f"Idioma detectado '{info.language}' con probabilidad {info.language_probability:.2f}")
 
-# Guardar transcripción en un archivo de texto
-with open("transcripcion.txt", "w", encoding="utf-8") as f:
-    for segment in segments:
-        linea = f"[{segment.start:.2f}s -> {segment.end:.2f}s] {segment.text}\n"
-        print(linea.strip())
-        f.write(linea)
+def main() -> None:
+    audio_path = BASE_DIR / "sample_audios" / "audio3.mp3"
+    output_dir = BASE_DIR / "outputs"
 
-print("\n¡Transcripción guardada en 'transcripcion.txt'!")
+    print(f"Cargando modelo local offline desde: {DEFAULT_MODEL_DIR}")
+    model = load_whisper_model(
+        model_dir=DEFAULT_MODEL_DIR,
+        device="cpu",
+        compute_type="int8",
+    )
+
+    print(f"Transcribiendo {audio_path.name}...")
+    result = transcribe_audio(
+        audio_path=audio_path,
+        model=model,
+        language="es",
+        beam_size=5,
+        vad_filter=True,
+        condition_on_previous_text=False,
+    )
+
+    print(
+        f"Idioma detectado '{result['language']}' "
+        f"(probabilidad: {result['language_probability']:.2%}) "
+        f"en {result['processing_time_sec']:.2f}s"
+    )
+    for seg in result["segments"]:
+        print(f"[{seg['start']:.2f}s -> {seg['end']:.2f}s] {seg['text']}")
+
+    exported = export_transcription(result, output_dir, "transcripcion")
+    print(f"\n¡Transcripción guardada en 'outputs/{exported['txt_file']}' y 'outputs/{exported['srt_file']}'!")
+
+
+if __name__ == "__main__":
+    main()

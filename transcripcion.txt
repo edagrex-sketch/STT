@@ -1,1 +1,0 @@
-[0.11s -> 7.61s]  El último proyecto de nuestra lista encaja a la perfección ya que tiene aplicaciones directamente desde la fábrica y el control de la fábrica.

@@ -6,3 +6,8 @@ venv/
 env/
 .DS_Store
 Thumbs.db
+
+# Pesos pesados del modelo (> 100 MB, límite de GitHub). Descargar con: python download_model.py
+models/faster-whisper-large-v3-turbo/
+*.bin
+*.zip
